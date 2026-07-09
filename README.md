@@ -6,7 +6,7 @@ Este projeto consiste em um pipeline de dados robusto de ponta a ponta (ETL) que
 
 ## Arquitetura do Projeto
 
-![Arquitetura da pipeline ETL(assets/Arquitetura_ETL.png)]
+![Arquitetura da pipeline ETL](assets/Arquitetura_ETL.png)
 
 O fluxo dos dados segue a arquitetura:
 
