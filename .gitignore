@@ -1,18 +1,18 @@
 # Configurações locais e senhas
 .env
 
-# Ambientes virtuais (Não enviar a pasta inteira de bibliotecas)
+# Ambientes virtuais
 .venv/
 venv/
 ENV/
 
-# Arquivos de cache do Python (Essas pastas __pycache__ que apareceram no seu src e raiz)
+# Arquivos de cache do Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Pastas de dados locais (Se você não quiser subir o JSON gigante ou arquivos temporários para o GitHub)
+# Pastas de dados locais
 data/dados_dos_filmes_api.json
 
 # Arquivos do VS Code ou do sistema
