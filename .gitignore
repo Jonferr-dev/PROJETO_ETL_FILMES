@@ -1,0 +1,25 @@
+# Configurações locais e senhas
+.env
+
+# Ambientes virtuais (Não enviar a pasta inteira de bibliotecas)
+.venv/
+venv/
+ENV/
+
+# Arquivos de cache do Python (Essas pastas __pycache__ que apareceram no seu src e raiz)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Pastas de dados locais (Se você não quiser subir o JSON gigante ou arquivos temporários para o GitHub)
+data/dados_dos_filmes_api.json
+
+# Arquivos do VS Code ou do sistema
+.vscode/
+.DS_Store
+
+# Arquivos de checkpoints do Jupyter Notebook
+notebooks/
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
