@@ -1,40 +1,31 @@
-import os
-import pandas as pd
-from sqlalchemy import create_engine
-from transform import transformar_dados
-from urllib.parse import quote_plus
-
-
 import logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+import os
 
-def executar_carregamento():
-    try:
-        logging.info("Iniciando carregamento para o Banco de Dados...")
-        
-        df_bruto = pd.read_json('data/dados_dos_filmes_api.json')
-        df_tratado = transformar_dados(df_bruto)
+from sqlalchemy import URL, create_engine
 
-        db_user = os.getenv('DB_USER', 'postgres')
-        db_password = os.getenv('DB_PASSWORD')
-        db_host = os.getenv('DB_HOST', 'banco-cinema')
-        db_port = os.getenv('DB_PORT', '5432')
-        db_name = os.getenv('DB_NAME', 'DADOS_CINEMA_DB')
-        
-        if not db_password:
-            logging.error("A variável de ambiente DB_PASSWORD não está definida. Defina-a antes de executar o script.")
-            return
-        
-        DB_PASSWORD_ENCODED = quote_plus(db_password)
-        URL_CONEXAO = f"postgresql://{db_user}:{DB_PASSWORD_ENCODED}@{db_host}:{db_port}/{db_name}"
-        engine = create_engine(URL_CONEXAO)
-        
-        df_tratado.to_sql(name='tb_filmes', con=engine, if_exists='replace', index=False)
-        
-        logging.info("Pipeline executada com sucesso! Dados armazenados no banco DADOS_CINEMA_DB")
+logger = logging.getLogger(__name__)
 
-    except Exception as e:
-        logging.error(f"Erro ao conectar ou carregar dados no banco: {e}")
+NOME_TABELA = "tb_filmes"
 
-if __name__ == "__main__":
-    executar_carregamento()
+
+def criar_engine():
+    senha = os.getenv("DB_PASSWORD")
+    if not senha:
+        raise RuntimeError("A variável de ambiente DB_PASSWORD não está definida. Veja o arquivo .env.example.")
+
+    # URL.create trata caracteres especiais da senha (como @, # e :).
+    return create_engine(
+        URL.create(
+            "postgresql+psycopg2",
+            username=os.getenv("DB_USER", "postgres"),
+            password=senha,
+            host=os.getenv("DB_HOST", "banco-cinema"),
+            port=int(os.getenv("DB_PORT", "5432")),
+            database=os.getenv("DB_NAME", "DADOS_CINEMA_DB"),
+        )
+    )
+
+
+def carregar_dados(df, engine):
+    df.to_sql(name=NOME_TABELA, con=engine, if_exists="replace", index=False)
+    logger.info(f"{len(df)} filmes carregados na tabela '{NOME_TABELA}'.")

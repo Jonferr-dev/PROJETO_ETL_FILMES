@@ -1,10 +1,6 @@
 import pandas as pd
 
 import logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-
-df_bruto = pd.read_json('data/dados_dos_filmes_api.json')
-
 def dinheiro_formatado(valor):
     if pd.isna(valor) or valor == 'N/A':
         return 0
@@ -54,6 +50,3 @@ def transformar_dados(df):
 
     logging.info("Dados formatados com sucesso!")
     return df_limpo
-
-if __name__ == "__main__":
-    transformar_dados(df_bruto)

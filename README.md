@@ -23,7 +23,8 @@ O fluxo dos dados segue a arquitetura:
 - **Python 3.11**
 - **Pandas** - tratamento e transformação dos dados
 - **SQLAlchemy** + **psycopg2-binary** - conexão e carga no PostgreSQL
-- **python-dotenv** - gerenciamento de variáveis de ambiente
+- **Requests** - consumo da API
+- **pytest** - testes automatizados
 - **PostgreSQL 16** - banco de dados relacional
 - **Docker** e **Docker Compose** - orquestração e isolamento do ambiente
 - **OMDb API** - fonte dos dados de filmes
@@ -35,17 +36,22 @@ O fluxo dos dados segue a arquitetura:
 ```
 PROJETO_ETL_FILMES/
 ├── data/
-│   ├── dados_dos_filmes_api.json     # Dados brutos extraídos da API
+│   ├── dados_dos_filmes_api.json     # Dados brutos (gerado na execução, não versionado)
 │   └── filme_busca.csv               # Lista de filmes a serem buscados (por nome)
 ├── src/
 │   ├── extract.py                    # Extração dos dados via OMDb API
 │   ├── transform.py                  # Limpeza e tratamento dos dados
-│   └── load.py                       # Carga dos dados no PostgreSQL
+│   ├── load.py                       # Carga dos dados no PostgreSQL
+│   └── main.py                       # Executa extract → transform → load
+├── tests/                            # Testes automatizados
 ├── .env                              # Variáveis de ambiente (não versionado)
+├── .env.example                      # Modelo do arquivo .env
+├── .dockerignore
 ├── .gitignore
 ├── docker-compose.yml
 ├── dockerfile
 ├── requirements.txt
+├── requirements-dev.txt              # Dependências para rodar os testes
 └── README.md
 ```
 
@@ -66,13 +72,13 @@ Antes de rodar o projeto, você precisa ter instalado na sua máquina:
 ### 1. Clone o repositório
 
 ```bash
-git clone <git clone https://github.com/Jonferr-dev/PROJETO_ETL_FILMES.git>
+git clone https://github.com/Jonferr-dev/PROJETO_ETL_FILMES.git
 cd PROJETO_ETL_FILMES
 ```
 
 ### 2. Crie o arquivo `.env` na raiz do projeto
 
-Esse arquivo **não vem no repositório** (está no `.gitignore` por segurança) e precisa ser criado manualmente com as seguintes variáveis:
+Esse arquivo **não vem no repositório** (está no `.gitignore` por segurança) e precisa ser criado a partir do modelo `.env.example`, com as seguintes variáveis:
 
 ```env
 API_KEY=sua_chave_da_omdb_api
@@ -83,7 +89,7 @@ DB_PASSWORD=sua_senha_aqui
 DB_PORT=5432
 ```
 
-> **Atenção:** se sua senha tiver caracteres especiais (como `@`, `#`, `:`), não se preocupe — o código já trata isso automaticamente com `urllib.parse.quote_plus` na hora de montar a conexão com o banco. Basta colocar a senha normalmente no `.env`, sem nenhuma codificação manual.
+> **Atenção:** se sua senha tiver caracteres especiais (como `@`, `#`, `:`), não se preocupe — o código já trata isso automaticamente com `URL.create`, do SQLAlchemy, na hora de montar a conexão com o banco. Basta colocar a senha normalmente no `.env`, sem nenhuma codificação manual.
 
 ### 3. Suba o ambiente com Docker Compose
 
@@ -95,11 +101,11 @@ docker compose up --build
 
 Esse comando vai:
 - Subir o container do PostgreSQL (`banco-cinema`) e aguardar ele ficar saudável (healthcheck).
-- Buildar a imagem do pipeline ETL (`pipeline-etl`) e executar automaticamente o `load.py`, que roda toda a cadeia extract → transform → load.
+- Buildar a imagem do pipeline ETL (`pipeline-etl`) e executar automaticamente o `main.py`, que roda toda a cadeia extract → transform → load.
 
 Se tudo ocorrer certo, você verá no log do terminal a mensagem:
 ```
-Pipeline executada com sucesso! Dados armazenados no banco DADOS_CINEMA_DB
+Pipeline executado com sucesso!
 ```
 
 ### 4. (Opcional) Verificar os dados no banco
@@ -120,6 +126,17 @@ Se quiser remover também os dados persistidos no banco (recomeçar do zero):
 
 ```bash
 docker compose down -v
+```
+
+---
+
+## Testes
+
+Os testes não precisam de Docker, banco ou chave de API:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
 ```
 
 ---

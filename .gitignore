@@ -23,3 +23,4 @@ data/dados_dos_filmes_api.json
 notebooks/
 .ipynb_checkpoints/
 */.ipynb_checkpoints/
+.pytest_cache/
